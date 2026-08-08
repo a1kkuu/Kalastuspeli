@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Arjeplog Fly Fishing - Prada & Cigarette Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { touch-action: none; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background-color: #1a2e05;
+            overflow-x: hidden;
+        }
+
+        #gameWrap { width: min(100vw - 16px, 420px); }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px #000;
+            border-radius: 8px;
+        }
+
+        .catch-backdrop { background: rgba(0, 0, 0, 0.6); }
+
+        .catch-card {
+            background: #fffef0;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0 #000;
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.7) rotate(-3deg); }
+            to   { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .fish-icon-circle {
+            background: #bae6fd;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0 #000;
+            position: relative;
+            z-index: 1;
+        }
+
+        .fish-icon-glow-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .catch-icon-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .catch-card {
+            overflow: visible;
+        }
+
+        .catch-sticker {
+            position: absolute;
+            top: -1.1rem;
+            right: -1.1rem;
+            width: 5.5rem;
+            height: 5.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 800;
+            line-height: 1.05;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0 #000;
+            z-index: 10;
+            padding: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+            transform: rotate(11deg);
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .catch-sticker.sticker-rare {
+            background: linear-gradient(145deg, #fde047 0%, #f59e0b 100%);
+            color: #1a1a1a;
+            font-size: 0.48rem;
+            padding: 0.55rem;
+        }
+
+        .catch-sticker.sticker-hauki {
+            background: linear-gradient(145deg, #86efac 0%, #22c55e 100%);
+            color: #052e16;
+            font-size: 0.72rem;
+            transform: rotate(14deg);
+        }
+
+        .catch-sticker.sticker-ahven {
+            background: linear-gradient(145deg, #fde68a 0%, #facc15 100%);
+            color: #422006;
+            font-size: 0.72rem;
+            transform: rotate(-10deg);
+        }
+
+        .catch-sticker.sticker-treasure {
+            background: linear-gradient(145deg, #f0abfc 0%, #a855f7 50%, #6366f1 100%);
+            color: #fff;
+            font-size: 0.65rem;
+            transform: rotate(8deg);
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .fish-icon-glow.glow-rainbow {
+            background:
+                radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(168, 85, 247, 0.55) 40%, transparent 70%),
+                conic-gradient(from 0deg, #f472b6, #fbbf24, #34d399, #60a5fa, #f472b6);
+            animation: glowPulse 1.2s ease-in-out infinite, glowSpin 6s linear infinite;
+        }
+
+        .fish-icon-glow {
+            position: absolute;
+            inset: -18px;
+            border-radius: 50%;
+            z-index: 0;
+            animation: glowPulse 1.6s ease-in-out infinite;
+        }
+
+        .fish-icon-glow.glow-gold {
+            background:
+                radial-gradient(circle, rgba(255, 230, 100, 0.95) 0%, rgba(255, 180, 50, 0.55) 35%, transparent 68%),
+                conic-gradient(from 0deg, transparent, rgba(255, 215, 0, 0.35), transparent, rgba(255, 215, 0, 0.35), transparent);
+            animation: glowPulse 1.6s ease-in-out infinite, glowSpin 8s linear infinite;
+        }
+
+        .fish-icon-glow.glow-emerald {
+            background:
+                radial-gradient(circle, rgba(110, 231, 183, 0.9) 0%, rgba(52, 211, 153, 0.5) 35%, transparent 68%),
+                conic-gradient(from 0deg, transparent, rgba(52, 211, 153, 0.3), transparent, rgba(52, 211, 153, 0.3), transparent);
+            animation: glowPulse 1.6s ease-in-out infinite, glowSpin 10s linear infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.7; filter: brightness(1); }
+            50% { opacity: 1; filter: brightness(1.25); }
+        }
+
+        @keyframes glowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .stat-box {
+            background: #fef9c3;
+            border: 3px solid #000;
+            box-shadow: 3px 3px 0 #000;
+        }
+
+        .btn-continue {
+            background: #22c55e;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0 #000;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-continue:active {
+            transform: translate(4px, 4px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen py-3 px-2 text-white">
+
+    <header class="text-center mb-2 w-full max-w-[420px]">
+        <h1 class="text-2xl font-extrabold text-yellow-400 drop-shadow-[0_3px_0_#000] leading-tight">
+            ARJEPLOG PERHOKALASTUS 🎣
+        </h1>
+        <p class="text-xs text-green-200 mt-0.5">
+            Harjuksia, taimenia, haukea, ahventa, heinää &amp; tupakanpätkiä
+        </p>
+    </header>
+
+    <div id="gameWrap" class="relative">
+        <canvas id="gameCanvas" width="400" height="700" class="bg-sky-300 cursor-crosshair"></canvas>
+
+        <div class="absolute top-3 left-3 bg-black/80 p-2.5 rounded-lg border-2 border-white text-xs">
+            <div>Pisteet: <span id="score" class="font-bold text-yellow-400">0</span></div>
+            <div>Saalis: <span id="fishCount" class="font-bold text-green-400">0</span> kpl</div>
+            <div id="lastCaught" class="text-[10px] text-yellow-200 mt-1 italic leading-tight">Viimeisin: Ei vielä saalista</div>
+        </div>
+    </div>
+
+    <p id="hintText" class="mt-2 text-[11px] text-green-300 text-center max-w-[420px]">
+        Napauta veteen heittääksesi perhon — kalaa voi saada mistä päin tahansa!
+    </p>
+
+    <div id="catchModal" class="catch-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="catch-card relative w-full max-w-sm p-6 text-center text-black overflow-visible">
+            <div id="catchSticker" class="catch-sticker hidden" aria-hidden="true"></div>
+
+            <div class="catch-icon-block">
+                <div id="catchBadge" class="inline-block px-4 py-1 mb-3 bg-yellow-400 border-2 border-black font-extrabold text-sm uppercase tracking-wide">
+                    Nam kalaa!
+                </div>
+
+                <div class="fish-icon-glow-wrap">
+                    <div id="fishIconGlow" class="fish-icon-glow hidden" aria-hidden="true"></div>
+                    <div id="fishIconWrap" class="fish-icon-circle w-24 h-24 rounded-full flex items-center justify-center">
+                        <svg id="fishIconSvg" viewBox="0 0 120 60" class="w-16 h-8" aria-hidden="true"></svg>
+                    </div>
+                </div>
+            </div>
+
+            <h2 id="catchFishName" class="text-2xl font-extrabold text-green-800 mb-0.5"></h2>
+            <p id="catchFishLatin" class="text-sm text-gray-500 italic mb-5"></p>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="stat-box rounded-lg py-3 px-3">
+                    <div id="statLabel1" class="text-xs font-bold uppercase text-gray-600">Pituus</div>
+                    <div id="catchLength" class="text-xl font-extrabold text-green-700"></div>
+                </div>
+                <div class="stat-box rounded-lg py-3 px-3">
+                    <div id="statLabel2" class="text-xs font-bold uppercase text-gray-600">Paino</div>
+                    <div id="catchWeight" class="text-xl font-extrabold text-green-700"></div>
+                </div>
+            </div>
+
+            <button id="btnContinue" class="btn-continue w-full py-3 px-6 text-white font-extrabold text-base rounded-lg">
+                Jatka kalastusta
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const hintText = document.getElementById('hintText');
+
+        const W = 400;
+        const H = 700;
+        const HORIZON = 290;
+        const CATCH_MODAL_DELAY = 1000;
+
+        const REEL = { cx: W / 2, cy: H - 155, radius: 48, hitRadius: 72 };
+        const REEL_ROTATIONS_NEEDED = 3;
+        const REEL_TOTAL_ANGLE = REEL_ROTATIONS_NEEDED * Math.PI * 2;
+
+        const FISH_META = {
+            Harjus: {
+                displayName: 'Pohjoisen Harjus',
+                latin: 'Thymallus thymallus',
+                iconColor: '#3b5249',
+                accentColor: '#6ee7b7',
+                weightExp: 2.6,
+                weightDiv: 12000,
+                iconBg: '#bae6fd',
+                spawnWeight: 16,
+                sizeRange: [38, 50],
+                prklChance: 0.12,
+                rare: true,
+                sticker: { text: 'Harvinaisuus!', html: 'Harvinais-<br>uus!', class: 'sticker-rare' },
+            },
+            Taimen: {
+                displayName: 'Tunturitaimen',
+                latin: 'Salmo trutta',
+                iconColor: '#4a3f35',
+                accentColor: '#fbbf24',
+                weightExp: 2.8,
+                weightDiv: 8000,
+                iconBg: '#fde68a',
+                spawnWeight: 9,
+                sizeRange: [52, 65],
+                prklChance: 0.08,
+                rare: true,
+                sticker: { text: 'Harvinaisuus!', html: 'Harvinais-<br>uus!', class: 'sticker-rare' },
+            },
+            Hauki: {
+                displayName: 'Hauki',
+                latin: 'Esox lucius',
+                iconColor: '#2d4a3e',
+                accentColor: '#fef08a',
+                weightExp: 2.9,
+                weightDiv: 7000,
+                iconBg: '#bbf7d0',
+                spawnWeight: 32,
+                sizeRange: [55, 70],
+                prklChance: 0.2,
+                sticker: { text: 'Haukea!', class: 'sticker-hauki' },
+            },
+            Ahven: {
+                displayName: 'Ahven',
+                latin: 'Perca fluviatilis',
+                iconColor: '#365314',
+                accentColor: '#facc15',
+                weightExp: 2.7,
+                weightDiv: 11000,
+                iconBg: '#fcd34d',
+                spawnWeight: 32,
+                sizeRange: [28, 38],
+                prklChance: 0.2,
+                sticker: { text: 'Ahventa!', class: 'sticker-ahven' },
+            },
+            Heinä: {
+                displayName: 'Heinä',
+                latin: 'Rutilus rutilus',
+                iconColor: '#94a3b8',
+                accentColor: '#e2e8f0',
+                weightExp: 2.5,
+                weightDiv: 15000,
+                iconBg: '#dcfce7',
+                spawnWeight: 14,
+                sizeRange: [22, 32],
+                prklChance: 0.15,
+            },
+        };
+
+        const BITE_POPUPS = ['NAM KALA KIINNI!', 'Prkl irtos!!'];
+        const TREASURE_CHANCE = 0.005;
+        const ROCK_BREAK_TEXT = 'Siimaki katkes #@!#?';
+
+        const AARRE_META = {
+            displayName: 'Lotto-Uistin',
+            latin: 'Fortuna artificialis',
+            iconBg: 'linear-gradient(145deg, #fef3c7, #fde68a, #fbbf24)',
+            sticker: { html: 'Aarre!', class: 'sticker-treasure' },
+        };
+
+        let score = 0;
+        let fishCaughtCount = 0;
+        let modalOpen = false;
+        let catchPending = false;
+        let catchModalTimer = null;
+
+        const fisher = { x: 75, y: 610, hasCigarette: true };
+        let flyingCigarette = null;
+        let forestFire = null;
+        const FOREST_FIRE_DURATION = 3000;
+        const CIGARETTE_FLIGHT_SPEED = 0.024;
+        const MOUNTAIN_LANDINGS = [
+            { x: 118, y: 210 },
+            { x: 215, y: 145 },
+            { x: 318, y: 178 },
+        ];
+        let fly = {
+            x: 0, y: 0,
+            active: false,
+            casting: false,
+            fromX: 0, fromY: 0,
+            toX: 0, toY: 0,
+            progress: 0,
+        };
+        const CAST_SPEED = 0.07;
+        const WATER_BITE_CHANCE = 0.82;
+        let popupText = null;
+
+        let reelingActive = false;
+        let hookedFish = null;
+        let hookedFishStart = null;
+        let reelVisualAngle = 0;
+        let reelSpinTotal = 0;
+        let lastPointerAngle = null;
+        let isSpinning = false;
+
+        const rocks = [
+            { x: 110, y: 400, r: 22 },
+            { x: 290, y: 480, r: 30 },
+            { x: 180, y: 570, r: 18 },
+            { x: 330, y: 390, r: 16 },
+        ];
+
+        // Muutama näkyvä kala koristeena — saalis arvotaan vedestä
+        const VISIBLE_FISH_SLOTS = [
+            [150, 410], [290, 470], [100, 530], [330, 390],
+        ];
+
+        let fishes = VISIBLE_FISH_SLOTS.map(([x, y]) => createFish(x, y));
+
+        function pickWeightedFishType() {
+            const types = Object.keys(FISH_META);
+            const total = types.reduce((sum, t) => sum + FISH_META[t].spawnWeight, 0);
+            let roll = Math.random() * total;
+            for (const type of types) {
+                roll -= FISH_META[type].spawnWeight;
+                if (roll <= 0) return type;
+            }
+            return types[types.length - 1];
+        }
+
+        function createFish(x, y, type) {
+            const fishType = type || pickWeightedFishType();
+            const meta = FISH_META[fishType];
+            const [minS, maxS] = meta.sizeRange;
+            return {
+                x,
+                y,
+                speed: 0.9 + Math.random() * 0.7,
+                dir: Math.random() > 0.5 ? 1 : -1,
+                type: fishType,
+                size: Math.round(minS + Math.random() * (maxS - minS)),
+                color: meta.iconColor,
+            };
+        }
+
+        function createCatchFish(atX, atY) {
+            return createFish(atX, atY, pickWeightedFishType());
+        }
+
+        function getBitePopupText(fishType) {
+            const chance = FISH_META[fishType].prklChance;
+            return Math.random() < chance ? BITE_POPUPS[1] : BITE_POPUPS[0];
+        }
+
+        function isOnRock(x, y) {
+            return rocks.some(r => Math.hypot(x - r.x, y - r.y) < r.r + 10);
+        }
+
+        function createTreasure(x, y) {
+            return { x, y, type: 'Aarre', isTreasure: true, size: 0 };
+        }
+
+        function clamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function isInputBlocked() {
+            return modalOpen || catchPending || reelingActive || fly.casting || fly.active;
+        }
+
+        function getRodTip() {
+            return { x: fisher.x + 118, y: fisher.y - 318 };
+        }
+
+        function updateFly() {
+            if (!fly.casting) return;
+
+            fly.progress += CAST_SPEED;
+            const t = Math.min(fly.progress, 1);
+            fly.x = fly.fromX + (fly.toX - fly.fromX) * t;
+            const arc = Math.sin(t * Math.PI) * -45;
+            fly.y = fly.fromY + (fly.toY - fly.fromY) * t + arc;
+
+            if (t >= 1) {
+                fly.casting = false;
+                fly.active = true;
+                fly.x = fly.toX;
+                fly.y = fly.toY;
+                checkBite();
+            }
+        }
+
+        function drawFlyLure(x, y) {
+            ctx.fillStyle = '#ff0055';
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.beginPath();
+            ctx.arc(x - 1, y - 1, 2, 0, Math.PI * 2);
+            ctx.fill();
+            // Siivet
+            ctx.strokeStyle = '#cc0044';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x - 6, y - 3);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x - 6, y + 3);
+            ctx.stroke();
+        }
+
+        function calcWeight(fish) {
+            const meta = FISH_META[fish.type];
+            return (Math.pow(fish.size, meta.weightExp) / meta.weightDiv).toFixed(2);
+        }
+
+        function buildHeinäSvg() {
+            return `
+                <rect x="0" y="45" width="120" height="12" rx="3" fill="#84cc16"/>
+                <path d="M25 45 Q28 10 32 45" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M45 45 Q48 5 52 45" stroke="#16a34a" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M65 45 Q68 12 72 45" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M85 45 Q88 8 92 45" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M100 45 Q102 18 105 45" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <ellipse cx="48" cy="8" rx="5" ry="3" fill="#fef08a" opacity="0.7"/>
+            `;
+        }
+
+        function buildLottoLureSvg() {
+            return `
+                <defs>
+                    <linearGradient id="lottoGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ef4444"/>
+                        <stop offset="50%" stop-color="#fbbf24"/>
+                        <stop offset="100%" stop-color="#22c55e"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="28" cy="52" rx="10" ry="7" fill="#334155" stroke="#000" stroke-width="1.5"/>
+                <path d="M28 45 V8" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M28 8 L18 18" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="16" y="18" width="24" height="28" rx="6" fill="url(#lottoGrad)" stroke="#000" stroke-width="2"/>
+                <circle cx="22" cy="26" r="4" fill="#fff" stroke="#000" stroke-width="1"/>
+                <text x="22" y="28" text-anchor="middle" font-size="5" font-weight="bold" fill="#000">7</text>
+                <circle cx="34" cy="26" r="4" fill="#fff" stroke="#000" stroke-width="1"/>
+                <text x="34" y="28" text-anchor="middle" font-size="5" font-weight="bold" fill="#000">42</text>
+                <circle cx="28" cy="38" r="4" fill="#fff" stroke="#000" stroke-width="1"/>
+                <text x="28" y="40" text-anchor="middle" font-size="4" font-weight="bold" fill="#000">LOTTO</text>
+                <path d="M40 24 Q52 20 56 32" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="56" cy="32" r="5" fill="#fde047" stroke="#000" stroke-width="1.5"/>
+            `;
+        }
+
+        function buildFishSvg(type) {
+            if (type === 'Heinä') return buildHeinäSvg();
+
+            const meta = FISH_META[type];
+            let extra = '';
+            if (type === 'Hauki') {
+                extra = `<ellipse cx="55" cy="30" rx="42" ry="12" fill="${meta.iconColor}"/>`;
+            } else if (type === 'Ahven') {
+                extra = `
+                    <line x1="45" y1="22" x2="45" y2="38" stroke="${meta.accentColor}" stroke-width="2"/>
+                    <line x1="58" y1="22" x2="58" y2="38" stroke="${meta.accentColor}" stroke-width="2"/>
+                    <line x1="71" y1="22" x2="71" y2="38" stroke="${meta.accentColor}" stroke-width="2"/>
+                `;
+            }
+            return `
+                ${type === 'Hauki' ? extra : `<ellipse cx="55" cy="30" rx="38" ry="14" fill="${meta.iconColor}"/>`}
+                <polygon points="95,30 115,18 115,42" fill="${meta.iconColor}"/>
+                <circle cx="28" cy="27" r="4" fill="#000"/>
+                <ellipse cx="22" cy="30" rx="6" ry="10" fill="${meta.accentColor}" opacity="0.5"/>
+            `;
+        }
+
+        function setHint(text) {
+            hintText.textContent = text;
+        }
+
+        function showCatchModal(fish) {
+            const isTreasure = fish.isTreasure;
+            const meta = isTreasure ? AARRE_META : FISH_META[fish.type];
+
+            document.getElementById('catchBadge').textContent =
+                isTreasure ? 'AARRE!' : (fish.type === 'Heinä' ? 'Heinää!' : 'Nam kalaa!');
+            document.getElementById('catchFishName').textContent = meta.displayName;
+            document.getElementById('catchFishLatin').textContent = meta.latin;
+            document.getElementById('statLabel1').textContent = isTreasure ? 'Tyyppi' : 'Pituus';
+            document.getElementById('statLabel2').textContent = isTreasure ? 'Arvo' : 'Paino';
+            document.getElementById('catchLength').textContent =
+                isTreasure ? 'Jackpot-uistin' : `${fish.size} cm`;
+            document.getElementById('catchWeight').textContent =
+                isTreasure ? '∞ voittoa' : `${calcWeight(fish)} kg`;
+            document.getElementById('fishIconSvg').innerHTML =
+                isTreasure ? buildLottoLureSvg() : buildFishSvg(fish.type);
+            document.getElementById('fishIconSvg').className =
+                isTreasure ? 'w-12 h-14' : (fish.type === 'Heinä' ? 'w-14 h-14' : 'w-16 h-8');
+            document.getElementById('fishIconWrap').style.background = meta.iconBg;
+
+            const glow = document.getElementById('fishIconGlow');
+            const sticker = document.getElementById('catchSticker');
+
+            if (meta.sticker) {
+                sticker.innerHTML = meta.sticker.html || meta.sticker.text;
+                sticker.className = `catch-sticker ${meta.sticker.class}`;
+                sticker.classList.remove('hidden');
+                sticker.setAttribute('aria-hidden', 'false');
+            } else {
+                sticker.classList.add('hidden');
+                sticker.setAttribute('aria-hidden', 'true');
+            }
+
+            if (isTreasure) {
+                glow.classList.remove('hidden');
+                glow.className = 'fish-icon-glow glow-rainbow';
+            } else if (meta.rare) {
+                glow.classList.remove('hidden');
+                glow.className = `fish-icon-glow ${fish.type === 'Taimen' ? 'glow-gold' : 'glow-emerald'}`;
+            } else {
+                glow.className = 'fish-icon-glow hidden';
+            }
+
+            document.getElementById('catchModal').classList.remove('hidden');
+            document.getElementById('catchModal').classList.add('flex');
+            modalOpen = true;
+            setHint('Sulje saaliskortti jatkaaksesi kalastusta.');
+        }
+
+        function closeCatchModal() {
+            document.getElementById('catchModal').classList.add('hidden');
+            document.getElementById('catchModal').classList.remove('flex');
+            modalOpen = false;
+            catchPending = false;
+            if (catchModalTimer) {
+                clearTimeout(catchModalTimer);
+                catchModalTimer = null;
+            }
+            flyingCigarette = null;
+            fisher.hasCigarette = true;
+            setHint('Napauta veteen heittääksesi perhon!');
+        }
+
+        function scheduleCatchModal(fish) {
+            if (catchModalTimer) clearTimeout(catchModalTimer);
+            catchPending = true;
+            catchModalTimer = setTimeout(() => {
+                catchModalTimer = null;
+                catchPending = false;
+                showCatchModal(fish);
+            }, CATCH_MODAL_DELAY);
+        }
+
+        document.getElementById('btnContinue').addEventListener('click', closeCatchModal);
+
+        function launchFlyingCigarette() {
+            const mouth = getCigaretteMouthPos();
+            flyingCigarette = {
+                mode: 'physics',
+                x: mouth.tipX,
+                y: mouth.tipY,
+                vx: -3 + Math.random() * -3,
+                vy: -10 - Math.random() * 3,
+                rotation: 0,
+            };
+        }
+
+        function launchFlyingCigaretteToMountains() {
+            const mouth = getCigaretteMouthPos();
+            const target = MOUNTAIN_LANDINGS[Math.floor(Math.random() * MOUNTAIN_LANDINGS.length)];
+            flyingCigarette = {
+                mode: 'mountain',
+                fromX: mouth.tipX,
+                fromY: mouth.tipY,
+                toX: target.x,
+                toY: target.y,
+                x: mouth.tipX,
+                y: mouth.tipY,
+                progress: 0,
+                rotation: -0.35,
+            };
+        }
+
+        function spawnForestFire(x, y) {
+            forestFire = {
+                x: clamp(x, 30, W - 30),
+                y: clamp(y, 95, HORIZON - 22),
+                endTime: Date.now() + FOREST_FIRE_DURATION,
+            };
+        }
+
+        function updateFlyingCigarette() {
+            if (!flyingCigarette) return;
+
+            if (flyingCigarette.mode === 'mountain') {
+                flyingCigarette.progress += CIGARETTE_FLIGHT_SPEED;
+                const t = Math.min(flyingCigarette.progress, 1);
+                flyingCigarette.x =
+                    flyingCigarette.fromX + (flyingCigarette.toX - flyingCigarette.fromX) * t;
+                const arc = Math.sin(t * Math.PI) * -70;
+                flyingCigarette.y =
+                    flyingCigarette.fromY + (flyingCigarette.toY - flyingCigarette.fromY) * t + arc;
+                flyingCigarette.rotation += 0.14;
+
+                if (t >= 1) {
+                    spawnForestFire(flyingCigarette.toX, flyingCigarette.toY);
+                    flyingCigarette = null;
+                }
+                return;
+            }
+
+            flyingCigarette.x += flyingCigarette.vx;
+            flyingCigarette.y += flyingCigarette.vy;
+            flyingCigarette.vy += 0.35;
+            flyingCigarette.rotation += 0.25;
+
+            if (flyingCigarette.y < HORIZON - 20) {
+                flyingCigarette = null;
+            }
+        }
+
+        function drawFlyingCigarette() {
+            if (!flyingCigarette) return;
+
+            const scale = flyingCigarette.mode === 'mountain' ? 0.95 : 1.1;
+            drawCigarette(flyingCigarette.x, flyingCigarette.y, flyingCigarette.rotation, scale);
+
+            if (flyingCigarette.mode === 'mountain') {
+                ctx.strokeStyle = 'rgba(200, 200, 200, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(flyingCigarette.x + 6, flyingCigarette.y + 4);
+                ctx.quadraticCurveTo(
+                    flyingCigarette.x + 18,
+                    flyingCigarette.y + 16,
+                    flyingCigarette.x + 28,
+                    flyingCigarette.y + 28
+                );
+                ctx.stroke();
+                return;
+            }
+
+            if (Math.random() > 0.5) {
+                ctx.fillStyle = 'rgba(200,200,200,0.3)';
+                ctx.beginPath();
+                ctx.arc(flyingCigarette.x - 4, flyingCigarette.y + 4, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawForestFire() {
+            if (!forestFire) return;
+
+            const remaining = forestFire.endTime - Date.now();
+            if (remaining <= 0) {
+                forestFire = null;
+                return;
+            }
+
+            const fade = remaining < 600 ? remaining / 600 : 1;
+            const t = Date.now() / 90;
+            const { x, y } = forestFire;
+
+            ctx.save();
+            ctx.globalAlpha = fade;
+
+            const glow = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, 22);
+            glow.addColorStop(0, `rgba(255, 180, 0, ${0.5 * fade})`);
+            glow.addColorStop(0.55, `rgba(255, 80, 0, ${0.2 * fade})`);
+            glow.addColorStop(1, 'rgba(255, 40, 0, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y - 4, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let i = 0; i < 3; i++) {
+                const phase = t + i * 1.6;
+                const fx = x + Math.sin(phase * 1.7 + i) * (3 + i);
+                const fy = y - 4 - Math.abs(Math.sin(phase * 2.3)) * (10 + i * 4);
+                const h = 9 + Math.sin(phase * 3) * 3;
+
+                const flame = ctx.createLinearGradient(fx, fy + h, fx, fy - h);
+                flame.addColorStop(0, '#ff4500');
+                flame.addColorStop(0.45, '#ff9800');
+                flame.addColorStop(1, '#ffeb3b');
+
+                ctx.fillStyle = flame;
+                ctx.beginPath();
+                ctx.moveTo(fx, fy + 4);
+                ctx.quadraticCurveTo(fx - 7, fy - h * 0.4, fx, fy - h);
+                ctx.quadraticCurveTo(fx + 7, fy - h * 0.4, fx, fy + 4);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = `rgba(40, 20, 10, ${0.3 * fade})`;
+            ctx.beginPath();
+            ctx.ellipse(x, y + 1, 9, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function startReelingMiniGame(fish) {
+            reelingActive = true;
+            hookedFish = fish;
+            hookedFishStart = { x: fish.x, y: fish.y };
+            reelVisualAngle = 0;
+            reelSpinTotal = 0;
+            lastPointerAngle = null;
+            isSpinning = false;
+            fly.active = false;
+            setHint('Pyöritä kelaa ympyrää sormella tai hiirellä!');
+        }
+
+        function endReelingSuccess() {
+            reelingActive = false;
+            isSpinning = false;
+            lastPointerAngle = null;
+
+            const fish = hookedFish;
+            if (fisher.hasCigarette) {
+                fisher.hasCigarette = false;
+                launchFlyingCigarette();
+            }
+
+            score += fish.size * 10;
+            fishCaughtCount++;
+            document.getElementById('score').innerText = score;
+            document.getElementById('fishCount').innerText = fishCaughtCount;
+            document.getElementById('lastCaught').innerText =
+                `Viimeisin: ${FISH_META[fish.type].displayName} (${fish.size} cm)`;
+
+            hookedFish = null;
+            hookedFishStart = null;
+            scheduleCatchModal(fish);
+            setHint('Kala rannassa! Saaliskortti aukeaa hetken päästä...');
+        }
+
+        function getReelProgress() {
+            return clamp(reelSpinTotal / REEL_TOTAL_ANGLE, 0, 1);
+        }
+
+        function updateHookedFishPosition() {
+            if (!hookedFish || !hookedFishStart) return;
+            const t = getReelProgress();
+            hookedFish.x = hookedFishStart.x + (fisher.x + 30 - hookedFishStart.x) * t;
+            hookedFish.y = hookedFishStart.y + (fisher.y - 80 - hookedFishStart.y) * t;
+        }
+
+        function normalizeAngleDelta(delta) {
+            while (delta > Math.PI) delta -= Math.PI * 2;
+            while (delta < -Math.PI) delta += Math.PI * 2;
+            return delta;
+        }
+
+        function isOnReel(pos) {
+            const dx = pos.x - REEL.cx;
+            const dy = pos.y - REEL.cy;
+            return Math.hypot(dx, dy) <= REEL.hitRadius;
+        }
+
+        function pointerAngle(pos) {
+            return Math.atan2(pos.y - REEL.cy, pos.x - REEL.cx);
+        }
+
+        function addReelSpin(delta) {
+            const absDelta = Math.abs(delta);
+            if (absDelta < 0.02) return;
+
+            reelSpinTotal += absDelta;
+            reelVisualAngle += delta;
+            updateHookedFishPosition();
+
+            if (reelSpinTotal >= REEL_TOTAL_ANGLE) {
+                endReelingSuccess();
+            }
+        }
+
+        function onPointerDown(clientX, clientY) {
+            if (!reelingActive) return;
+            const pos = canvasCoords(clientX, clientY);
+            if (isOnReel(pos)) {
+                isSpinning = true;
+                lastPointerAngle = pointerAngle(pos);
+            }
+        }
+
+        function onPointerMove(clientX, clientY) {
+            if (!reelingActive || !isSpinning) return;
+            const pos = canvasCoords(clientX, clientY);
+            const angle = pointerAngle(pos);
+            const delta = normalizeAngleDelta(angle - lastPointerAngle);
+            lastPointerAngle = angle;
+            addReelSpin(delta);
+        }
+
+        function onPointerUp() {
+            isSpinning = false;
+            lastPointerAngle = null;
+        }
+
+        function canvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (clientX - rect.left) * (W / rect.width),
+                y: (clientY - rect.top) * (H / rect.height),
+            };
+        }
+
+        function castFly(clientX, clientY) {
+            if (isInputBlocked()) return;
+            const pos = canvasCoords(clientX, clientY);
+            if (pos.y < HORIZON + 10) return;
+
+            const tip = getRodTip();
+            fly.casting = true;
+            fly.active = false;
+            fly.progress = 0;
+            fly.fromX = tip.x;
+            fly.fromY = tip.y;
+            fly.toX = pos.x;
+            fly.toY = pos.y;
+            fly.x = tip.x;
+            fly.y = tip.y;
+        }
+
+        canvas.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+        canvas.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+        canvas.addEventListener('mouseup', () => onPointerUp());
+        canvas.addEventListener('mouseleave', () => onPointerUp());
+        canvas.addEventListener('click', (e) => {
+            if (!reelingActive) castFly(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            if (reelingActive) {
+                onPointerDown(t.clientX, t.clientY);
+            } else {
+                castFly(t.clientX, t.clientY);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length > 0) {
+                onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            onPointerUp();
+        }, { passive: false });
+
+        function checkBite() {
+            if (!fly.active || reelingActive || modalOpen || catchPending) return;
+            if (fly.y < HORIZON + 10) {
+                fly.active = false;
+                return;
+            }
+
+            if (isOnRock(fly.x, fly.y)) {
+                fly.active = false;
+                popupText = {
+                    text: ROCK_BREAK_TEXT,
+                    x: fly.x,
+                    y: fly.y - 24,
+                    timer: 110,
+                    color: 'rock',
+                };
+                if (fisher.hasCigarette) {
+                    fisher.hasCigarette = false;
+                    launchFlyingCigaretteToMountains();
+                }
+                setHint('Osuit kiveen! Siima katkesi. Tupakka lensi metsään!');
+                return;
+            }
+
+            if (Math.random() > WATER_BITE_CHANCE) {
+                fly.active = false;
+                setHint('Ei tärppiä. Heitä uudelleen!');
+                return;
+            }
+
+            if (Math.random() < TREASURE_CHANCE) {
+                const treasure = createTreasure(fly.x, fly.y);
+                popupText = {
+                    text: 'AARRE!!!',
+                    x: fly.x,
+                    y: fly.y - 30,
+                    timer: 100,
+                    color: 'treasure',
+                };
+                fly.active = false;
+                score += 777;
+                document.getElementById('score').innerText = score;
+                document.getElementById('lastCaught').innerText =
+                    `Viimeisin: ${AARRE_META.displayName} (aarre!)`;
+                setHint('Lotto-Uistin löytyi! Kortti aukeaa hetken päästä...');
+                scheduleCatchModal(treasure);
+                return;
+            }
+
+            const fish = createCatchFish(fly.x, fly.y);
+            const biteText = getBitePopupText(fish.type);
+            popupText = { text: biteText, x: fly.x, y: fly.y - 24, timer: 90 };
+            fly.active = false;
+
+            if (biteText === BITE_POPUPS[1]) {
+                setHint('Huijaus! Kala irtosi. Heitä uudelleen!');
+                return;
+            }
+
+            startReelingMiniGame(fish);
+        }
+
+        function getCigaretteMouthPos() {
+            return {
+                baseX: fisher.x + 10,
+                baseY: fisher.y - 48,
+                tipX: fisher.x + 30,
+                tipY: fisher.y - 48,
+            };
+        }
+
+        function drawCigarette(cx, cy, angle, scale) {
+            const s = scale || 1;
+            const time = Date.now() / 180;
+            const pulse = 0.7 + Math.sin(time * 3) * 0.3;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+
+            ctx.fillStyle = '#f8f8f8';
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1.5 * s;
+            ctx.fillRect(-14 * s, -3 * s, 22 * s, 6 * s);
+            ctx.strokeRect(-14 * s, -3 * s, 22 * s, 6 * s);
+            ctx.fillStyle = '#e8c896';
+            ctx.fillRect(-14 * s, -3 * s, 4 * s, 6 * s);
+
+            const glow = ctx.createRadialGradient(10 * s, 0, 0, 10 * s, 0, 14 * s);
+            glow.addColorStop(0, `rgba(255, 120, 0, ${0.9 * pulse})`);
+            glow.addColorStop(0.4, `rgba(255, 60, 0, ${0.5 * pulse})`);
+            glow.addColorStop(1, 'rgba(255, 30, 0, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(10 * s, 0, 14 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ff4500';
+            ctx.beginPath();
+            ctx.arc(9 * s, 0, 4 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffcc00';
+            ctx.beginPath();
+            ctx.arc(9.5 * s, -0.5 * s, 2 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            const sparkX = 11 * s + Math.sin(time * 5) * 2 * s;
+            const sparkY = Math.cos(time * 4) * 2 * s;
+            ctx.fillStyle = `rgba(255, 200, 50, ${pulse})`;
+            ctx.beginPath();
+            ctx.arc(sparkX, sparkY, 1.5 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawSmoke(originX, originY) {
+            const time = Date.now() / 200;
+            const wisps = [
+                { dx: 8,  dy: -18, cpx: 18, cpy: -35 },
+                { dx: 14, dy: -30, cpx: 28, cpy: -55 },
+                { dx: 5,  dy: -42, cpx: 12, cpy: -65 },
+            ];
+            wisps.forEach((w, i) => {
+                const sway = Math.sin(time + i * 1.2) * 8;
+                ctx.strokeStyle = `rgba(220, 220, 220, ${0.55 - i * 0.12})`;
+                ctx.lineWidth = 3 - i * 0.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.quadraticCurveTo(
+                    originX + w.cpx + sway, originY + w.cpy,
+                    originX + w.dx + sway * 0.5, originY + w.dy
+                );
+                ctx.stroke();
+            });
+        }
+
+        function drawReelWidget() {
+            if (!reelingActive) return;
+
+            const { cx, cy, radius } = REEL;
+            const progress = getReelProgress();
+            const pulse = 0.85 + Math.sin(Date.now() / 250) * 0.15;
+
+            // Tausta
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius + 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Edistymiskaari
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius + 18, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+            ctx.stroke();
+
+            // Kelan runko
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(reelVisualAngle);
+
+            ctx.fillStyle = '#64748b';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Kela-kahva
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.fillRect(radius - 8, -5, 18, 10);
+            ctx.strokeRect(radius - 8, -5, 18, 10);
+
+            // Siiman keräysviivat
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(a) * radius * 0.4, Math.sin(a) * radius * 0.4);
+                ctx.lineTo(Math.cos(a) * radius * 0.85, Math.sin(a) * radius * 0.85);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // Ohjeteksti
+            ctx.font = 'bold 15px "Comic Sans MS", sans-serif';
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            ctx.textAlign = 'center';
+            ctx.strokeText('Pyöritä kelaa!', cx, cy - radius - 38);
+            ctx.fillText('Pyöritä kelaa!', cx, cy - radius - 38);
+
+            ctx.font = 'bold 11px "Comic Sans MS", sans-serif';
+            ctx.fillStyle = '#fff';
+            ctx.strokeText(`${Math.round(progress * 100)}% rantaan`, cx, cy + radius + 36);
+            ctx.fillText(`${Math.round(progress * 100)}% rantaan`, cx, cy + radius + 36);
+
+            // Animoitu nuoli ympyrän ympäri
+            if (!isSpinning) {
+                const hintA = Date.now() / 600;
+                const hx = cx + Math.cos(hintA) * (radius + 8);
+                const hy = cy + Math.sin(hintA) * (radius + 8);
+                ctx.globalAlpha = pulse;
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function drawFisherman() {
+            ctx.fillStyle = '#4a5d23';
+            ctx.fillRect(fisher.x - 16, fisher.y - 42, 32, 55);
+
+            ctx.fillStyle = '#ffdbac';
+            ctx.beginPath();
+            ctx.arc(fisher.x, fisher.y - 58, 17, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(fisher.x - 11, fisher.y - 61, 22, 7);
+
+            ctx.fillStyle = '#111';
+            ctx.beginPath();
+            ctx.ellipse(fisher.x, fisher.y - 65, 26, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(fisher.x - 15, fisher.y - 84, 30, 20);
+
+            ctx.fillStyle = '#ccc';
+            ctx.beginPath();
+            ctx.moveTo(fisher.x - 5, fisher.y - 75);
+            ctx.lineTo(fisher.x + 5, fisher.y - 75);
+            ctx.lineTo(fisher.x, fisher.y - 68);
+            ctx.closePath();
+            ctx.fill();
+
+            if (fisher.hasCigarette && !flyingCigarette) {
+                const mouth = getCigaretteMouthPos();
+                drawCigarette(mouth.baseX + 7, mouth.baseY, 0, 1);
+                drawSmoke(mouth.tipX + 2, mouth.tipY - 2);
+            }
+
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = reelingActive ? 5 : 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(fisher.x + 5, fisher.y - 35);
+            if (reelingActive && hookedFish) {
+                ctx.quadraticCurveTo(fisher.x + 80, fisher.y - 180, hookedFish.x, hookedFish.y);
+            } else {
+                ctx.quadraticCurveTo(fisher.x + 60, fisher.y - 200, fisher.x + 120, fisher.y - 320);
+            }
+            ctx.stroke();
+
+            if (fly.casting || fly.active) {
+                const tip = getRodTip();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(tip.x, tip.y);
+                ctx.lineTo(fly.x, fly.y);
+                ctx.stroke();
+                drawFlyLure(fly.x, fly.y);
+            }
+
+            if (reelingActive && hookedFish) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(fisher.x + 5, fisher.y - 35);
+                ctx.lineTo(hookedFish.x, hookedFish.y);
+                ctx.stroke();
+            }
+        }
+
+        function drawFishShape(fish, highlight) {
+            ctx.fillStyle = highlight ? 'rgba(255, 220, 50, 0.85)' : 'rgba(20, 40, 35, 0.65)';
+            ctx.beginPath();
+            ctx.ellipse(fish.x, fish.y, fish.size / 3, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            const tailDir = fish.dir > 0 ? -1 : 1;
+            ctx.moveTo(fish.x + (fish.size / 3) * tailDir, fish.y);
+            ctx.lineTo(fish.x + (fish.size / 2) * tailDir, fish.y - 7);
+            ctx.lineTo(fish.x + (fish.size / 2) * tailDir, fish.y + 7);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawFishes() {
+            fishes.forEach(fish => {
+                fish.x += fish.speed * fish.dir;
+                if (fish.x > W - 40 || fish.x < 40) fish.dir *= -1;
+                drawFishShape(fish, false);
+            });
+            if (reelingActive && hookedFish) drawFishShape(hookedFish, true);
+        }
+
+        function drawEnvironment() {
+            ctx.fillStyle = '#87ceeb';
+            ctx.fillRect(0, 0, W, HORIZON);
+
+            ctx.fillStyle = '#1e3d20';
+            ctx.beginPath();
+            ctx.moveTo(0, HORIZON);
+            ctx.lineTo(0, 180);
+            ctx.lineTo(100, 90);
+            ctx.lineTo(200, HORIZON);
+            ctx.fill();
+
+            ctx.fillStyle = '#264e29';
+            ctx.beginPath();
+            ctx.moveTo(120, HORIZON);
+            ctx.lineTo(200, 60);
+            ctx.lineTo(320, HORIZON);
+            ctx.fill();
+
+            ctx.fillStyle = '#2d5a30';
+            ctx.beginPath();
+            ctx.moveTo(260, HORIZON);
+            ctx.lineTo(340, 110);
+            ctx.lineTo(W, 160);
+            ctx.lineTo(W, HORIZON);
+            ctx.fill();
+
+            ctx.fillStyle = '#1a3320';
+            ctx.fillRect(0, HORIZON - 40, W, 40);
+
+            ctx.fillStyle = '#0077b6';
+            ctx.fillRect(0, HORIZON, W, H - HORIZON);
+
+            ctx.strokeStyle = 'rgba(202, 240, 248, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 10; i++) {
+                const offset = (Date.now() / 10 + i * 70) % (W + 60) - 30;
+                const y = HORIZON + 30 + i * 38;
+                ctx.beginPath();
+                ctx.moveTo(offset, y);
+                ctx.lineTo(offset + 35, y);
+                ctx.stroke();
+            }
+
+            rocks.forEach(r => {
+                ctx.fillStyle = '#52585e';
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            });
+
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(0, HORIZON, W, 8);
+        }
+
+        function drawPopupText() {
+            if (!popupText) return;
+
+            ctx.save();
+            ctx.font = '900 26px "Comic Sans MS", impact, sans-serif';
+            let fillColor = '#ffe600';
+            if (popupText.color === 'rock') fillColor = '#ef4444';
+            else if (popupText.color === 'treasure') fillColor = '#e879f9';
+            else if (popupText.text === 'Prkl irtos!!') fillColor = '#ff6b35';
+            ctx.fillStyle = fillColor;
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 5;
+            ctx.textAlign = 'center';
+
+            const shakeX = (Math.random() - 0.5) * 5;
+            const shakeY = (Math.random() - 0.5) * 5;
+            ctx.strokeText(popupText.text, popupText.x + shakeX, popupText.y + shakeY);
+            ctx.fillText(popupText.text, popupText.x + shakeX, popupText.y + shakeY);
+            ctx.restore();
+
+            popupText.timer--;
+            if (popupText.timer <= 0) popupText = null;
+        }
+
+        function gameLoop() {
+            updateFly();
+            updateFlyingCigarette();
+            ctx.clearRect(0, 0, W, H);
+            drawEnvironment();
+            if (flyingCigarette && flyingCigarette.mode === 'mountain') drawFlyingCigarette();
+            drawForestFire();
+            drawFishes();
+            drawFisherman();
+            if (flyingCigarette && flyingCigarette.mode !== 'mountain') drawFlyingCigarette();
+            drawReelWidget();
+            drawPopupText();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
